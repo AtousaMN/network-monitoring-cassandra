@@ -2,10 +2,6 @@
 
 A scalable network monitoring data engineering project using Apache Cassandra, Python, Docker, and time-series data modeling.
 
-## Synthetic Data Generation
-
-The project includes a Python-based synthetic data generator that simulates time-series monitoring data from network infrastructure.
-
 ### Dataset Characteristics
 
 | Parameter           | Value                    |
@@ -22,22 +18,12 @@ The project includes a Python-based synthetic data generator that simulates time
 
 ### Dataset Schema
 
-| Column       | Description                             |
-| ------------ | --------------------------------------- |
-| resource     | Unique network device identifier        |
-| metric_name  | Name of the monitoring metric           |
-| collected_at | Collection timestamp in ISO 8601 format |
-| value        | Numeric metric value                    |
-
-### Generator Features
-
-- Automated synthetic data generation
-- Device-specific monitoring metrics
-- Dynamic historical date range
-- Reproducible random values
-- Memory-efficient file writing
-- Structured logging and error handling
-- UTC timestamp standardization
+| Column       | Description                      |
+| ------------ | -------------------------------- |
+| resource     | Unique network device identifier |
+| metric_name  | Name of the monitoring metric    |
+| collected_at | Collection timestamp             |
+| value        | Numeric metric value             |
 
 ### Generate the Dataset
 
