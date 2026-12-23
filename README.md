@@ -39,8 +39,8 @@ Large generated datasets are excluded from version control to keep the repositor
 
 ### Data Generation Output
 
-![Data Generation](docs/images/data_generation.png)
+![Data Generation](docs/data_generation.png)
 
 ### Dataset Preview
 
-![Dataset Preview](docs/images/dataset_preview.png)
+![Dataset Preview](docs/dataset_preview.png)
