@@ -89,3 +89,57 @@ docker exec -it network-cassandra nodetool status
 ```
 
 The single-node deployment is intended for local development and testing. A production deployment would require an appropriate multi-node topology, replication strategy, security configuration, and resource allocation.
+
+## Cassandra Data Modeling
+
+The database schema follows a query-driven data modeling approach optimized for time-series network monitoring workloads.
+
+### Design Principles
+
+- Query-driven schema design
+- Denormalized data model
+- Composite partition keys
+- Time-based clustering
+- Overlapping time buckets
+- Single-partition query access
+- Event-time-based data retention
+- Time Window Compaction Strategy (TWCS)
+
+### Database Tables
+
+| Table                      | Purpose                                            |
+| -------------------------- | -------------------------------------------------- |
+| metrics_by_resource_window | Stores historical network metric values            |
+| metric_names_by_resource   | Stores available metrics for each network resource |
+
+### Partitioning Strategy
+
+The time-series table uses overlapping 14-day buckets with a 7-day stride. Each measurement is stored in two overlapping partitions.
+
+This design allows arbitrary query intervals shorter than seven days to be retrieved from a single logical partition, provided that the ingestion and query-routing logic use the same bucket boundaries.
+
+The trade-off is approximately twice the logical time-series storage and write operations.
+
+### Data Retention
+
+| Parameter           | Configuration                                         |
+| ------------------- | ----------------------------------------------------- |
+| Retention Period    | 365 days                                              |
+| Default TTL         | 31,536,000 seconds                                    |
+| Dynamic TTL         | Calculated from collection timestamp during ingestion |
+| Compaction Strategy | TWCS                                                  |
+| Compaction Window   | 14 days                                               |
+| GC Grace Period     | 10 days                                               |
+
+Historical backfill may reduce TWCS expiration efficiency because compaction windows are based on write timestamps rather than the collection timestamp column.
+
+Metric metadata is retained independently of measurement expiration.
+
+### Schema Files
+
+- `cassandra/keyspace.cql`
+- `cassandra/schema.cql`
+
+### Schema Verification
+
+![Cassandra Tables](docs/cassandra_tables.png)
