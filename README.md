@@ -246,3 +246,97 @@ python -m pytest tests/test_transformation.py -v
 ```
 
 Test coverage includes timestamp parsing, timezone validation, bucket calculation, TTL calculation, expired record handling, and transformation output.
+
+## CSV Data Extraction
+
+The project uses Python's built-in `csv.DictReader` to process network monitoring records incrementally.
+
+### Implementation
+
+- Streaming CSV extraction using generators.
+- Header validation.
+- Numeric type conversion.
+- Integration with the data validation module.
+- Invalid record detection and logging.
+- Memory-efficient incremental processing.
+
+### Error Handling
+
+Malformed rows, missing fields, invalid numeric values, and invalid records are logged and skipped.
+
+### Testing
+
+```bash
+python -m pytest tests/test_csv_reader.py -v
+```
+
+### Data Extraction Script
+
+```bash
+python -m src.test_csv_extraction
+```
+
+The extraction process reports the number of valid and invalid records after processing the dataset.
+
+## Cassandra Prepared Statements
+
+The project uses Cassandra prepared statements to perform parameterized data insertion.
+
+### Implementation
+
+- Prepared statements are initialized once and reused.
+- Bound statements provide parameterized query execution.
+- Dynamic TTL is supplied per measurement.
+- Time-series measurements and resource metadata are inserted into separate tables.
+
+### Query Optimization
+
+Prepared statements reduce repeated query preparation overhead and provide safer parameter binding.
+
+### Testing
+
+```bash
+python -m pytest tests/test_cassandra_writer.py -v
+```
+
+Unit tests verify statement preparation, metric insertion, metadata insertion, and parameter binding.
+
+### Batch Processing Strategy
+
+The ingestion pipeline uses controlled concurrent individual writes instead of large logged batches.
+
+This approach avoids unnecessary cross-partition batch overhead.
+
+## Concurrent Cassandra Ingestion
+
+The ingestion module supports bounded concurrent writes to Apache Cassandra using Python's `ThreadPoolExecutor`.
+
+### Implementation
+
+- Concurrent execution of independent insert operations.
+- Configurable worker count.
+- Bounded pending task queue.
+- Completion tracking using futures.
+- Exception propagation for failed insert operations.
+- Reusable Cassandra prepared statements.
+
+### Configuration
+
+| Parameter          | Initial Value |
+| ------------------ | ------------: |
+| CONCURRENCY        |            16 |
+| MAX_PENDING_WRITES |            32 |
+
+These values are initial configuration settings and will be evaluated through performance benchmarking.
+
+### Testing
+
+```bash
+python -m pytest tests/test_concurrency.py -v
+```
+
+Unit tests cover successful insertions, empty input, invalid worker configuration, and insertion failure handling.
+
+### Design Decision
+
+Concurrent individual writes are used instead of large cross-partition Cassandra batches to avoid unnecessary coordinator overhead.

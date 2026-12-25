@@ -18,3 +18,15 @@ BUCKET_STRIDE_DAYS = int(
 )
 
 CSV_FILE = BASE_DIR / "data" / "raw" / "network_metrics.csv"
+MAX_PENDING_WRITES = int(
+    os.getenv("MAX_PENDING_WRITES", "32")
+)
+# Concurrent ingestion configuration
+
+CONCURRENCY = int(
+    os.getenv("CONCURRENCY", "16")
+)
+
+MAX_PENDING_WRITES = int(
+    os.getenv("MAX_PENDING_WRITES", "32")
+)
