@@ -199,3 +199,50 @@ python -m pytest tests/test_validation.py -v
 - Automated test cases are maintained in `tests/test_validation.py`.
 - Invalid records are rejected before database ingestion.
 - Validation rules help prevent inconsistent and incorrect data from entering the database.
+
+## Data Transformation & Time Bucketing
+
+The transformation module prepares validated network monitoring records for Cassandra ingestion.
+
+### Transformation Operations
+
+- ISO 8601 timestamp parsing and UTC normalization.
+- Overlapping 14-day time window calculation.
+- Seven-day bucket stride.
+- Dynamic TTL calculation based on the original collection timestamp.
+- Automatic rejection of expired records.
+- Conversion of metric values into numeric types.
+
+### Time Bucketing Strategy
+
+Each measurement is written to two overlapping time-window partitions.
+
+| Parameter               | Value    |
+| ----------------------- | -------- |
+| Window Size             | 14 days  |
+| Window Stride           | 7 days   |
+| Records per Measurement | 2        |
+| Retention Period        | 365 days |
+
+This strategy supports time-range queries shorter than seven days using a single selected partition.
+
+### Dynamic Data Retention
+
+TTL is calculated using the original collection timestamp rather than the ingestion timestamp.
+
+```python
+expiration_time = collected_at + timedelta(days=365)
+ttl = expiration_time - current_time
+```
+
+Expired records are skipped before database insertion.
+
+### Automated Tests
+
+Run:
+
+```bash
+python -m pytest tests/test_transformation.py -v
+```
+
+Test coverage includes timestamp parsing, timezone validation, bucket calculation, TTL calculation, expired record handling, and transformation output.
