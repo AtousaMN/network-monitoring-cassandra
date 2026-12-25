@@ -143,3 +143,59 @@ Metric metadata is retained independently of measurement expiration.
 ### Schema Verification
 
 ![Cassandra Tables](docs/cassandra_tables.png)
+
+## Data Validation & Quality Checks
+
+A validation module was implemented to ensure data quality before inserting network monitoring records into Apache Cassandra.
+
+### Validation Rules
+
+| Validation              | Description                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| Resource Validation     | Verifies that the network device exists.                     |
+| Metric Validation       | Checks whether the metric belongs to the specified device.   |
+| Timestamp Validation    | Validates ISO 8601 timestamps with UTC timezone information. |
+| Value Validation        | Checks numeric values against predefined metric ranges.      |
+| Missing Value Detection | Identifies missing or empty required fields.                 |
+| Required Fields         | Ensures all mandatory columns are available.                 |
+
+### Metric Validation Ranges
+
+| Metric                | Minimum | Maximum |
+| --------------------- | ------: | ------: |
+| CPU Usage             |       0 |     100 |
+| Memory Usage          |     500 |  32,000 |
+| Bandwidth Usage       |      10 |   1,000 |
+| Dropped Packets Count |       0 |  10,000 |
+| Blocked Connections   |       0 |     500 |
+| Port Errors           |       0 |     100 |
+| Packet Throughput     |     100 |  10,000 |
+
+### Automated Testing
+
+The validation module is tested using Pytest.
+
+Run the tests:
+
+```bash
+python -m pytest tests/test_validation.py -v
+```
+
+### Test Results
+
+| Test Case            | Result |
+| -------------------- | ------ |
+| Valid Record         | PASSED |
+| Invalid Resource     | PASSED |
+| Invalid Metric       | PASSED |
+| Invalid Metric Value | PASSED |
+| Invalid Timestamp    | PASSED |
+
+**Total: 5 tests passed.**
+
+### Implementation
+
+- Validation logic is separated into `src/validation.py`.
+- Automated test cases are maintained in `tests/test_validation.py`.
+- Invalid records are rejected before database ingestion.
+- Validation rules help prevent inconsistent and incorrect data from entering the database.
