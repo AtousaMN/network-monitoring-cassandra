@@ -340,3 +340,71 @@ Unit tests cover successful insertions, empty input, invalid worker configuratio
 ### Design Decision
 
 Concurrent individual writes are used instead of large cross-partition Cassandra batches to avoid unnecessary coordinator overhead.
+
+## End-to-End ETL Pipeline
+
+An end-to-end Python ETL pipeline was implemented to process network monitoring data and load it into Apache Cassandra.
+
+### Pipeline Stages
+
+1. CSV extraction using streaming generators.
+2. Record-level data validation.
+3. Timestamp normalization to UTC.
+4. Overlapping time bucket calculation.
+5. Dynamic TTL calculation.
+6. Metadata insertion.
+7. Prepared statement execution.
+8. Bounded concurrent time-series insertion.
+
+### Memory Management
+
+The pipeline processes CSV records incrementally instead of loading the entire dataset into memory.
+
+Records are grouped into configurable processing chunks before concurrent insertion.
+
+### Data Distribution
+
+| Destination                | Expected Records |
+| -------------------------- | ---------------: |
+| metrics_by_resource_window |        6,531,840 |
+| metric_names_by_resource   |              126 |
+
+### Execution
+
+```bash
+python -m src.ingestion
+```
+
+### Testing
+
+```bash
+python -m pytest tests/test_ingestion.py -v
+```
+
+### Error Handling
+
+The pipeline logs failures, propagates insertion errors, and closes Cassandra connections during shutdown.
+
+## End-to-End Smoke Test
+
+A smoke test was implemented to verify the complete
+data ingestion workflow using a real Cassandra instance.
+
+### Test Results
+
+| Metric                            | Result |
+| --------------------------------- | -----: |
+| Source Records                    |     10 |
+| Verified Time-Series Measurements |     20 |
+| Verified Metadata Pairs           |     10 |
+| Test Status                       | PASSED |
+
+### Run the Smoke Test
+
+```bash
+python -m src.smoke_ingestion
+```
+
+The test verifies data extraction, transformation,
+concurrent insertion, metadata storage, and data
+retrieval from Cassandra.

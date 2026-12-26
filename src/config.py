@@ -30,3 +30,18 @@ CONCURRENCY = int(
 MAX_PENDING_WRITES = int(
     os.getenv("MAX_PENDING_WRITES", "32")
 )
+# ETL ingestion configuration
+
+BATCH_SIZE = int(
+    os.getenv("BATCH_SIZE", "500")
+)
+CASSANDRA_HOST = os.getenv("CASSANDRA_HOST", "127.0.0.1")
+
+CASSANDRA_PORT = int(
+    os.getenv("CASSANDRA_PORT", "9042")
+)
+
+CASSANDRA_KEYSPACE = os.getenv(
+    "CASSANDRA_KEYSPACE",
+    "network_monitoring"
+)
